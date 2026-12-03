@@ -1,4 +1,3 @@
-
 name: Build apps
 on:
   workflow_dispatch:
@@ -15,13 +14,13 @@ jobs:
       - name: Supabase env
         shell: bash
         run: |
-          printf 'VITE_SUPABASE_URL=%s\nVITE_SUPABASE_ANON_KEY=%s\nVITE_CURRENCY_LABEL=ر.ع.\n' "${{ secrets.VITE_SUPABASE_URL }}" "${{ secrets.VITE_SUPABASE_ANON_KEY }}" > apps/web/.env
-      - run: npm --prefix apps/web install --no-audit --no-fund
-      - run: npm --prefix apps/desktop install --no-audit --no-fund
-      - run: npm --prefix apps/desktop run dist
+          printf 'VITE_SUPABASE_URL=%s\nVITE_SUPABASE_ANON_KEY=%s\nVITE_CURRENCY_LABEL=ر.ع.\n' "${{ secrets.VITE_SUPABASE_URL }}" "${{ secrets.VITE_SUPABASE_ANON_KEY }}" > hashim-erp/apps/web/.env
+      - run: npm --prefix hashim-erp/apps/web install --no-audit --no-fund
+      - run: npm --prefix hashim-erp/apps/desktop install --no-audit --no-fund
+      - run: npm --prefix hashim-erp/apps/desktop run dist
         env: { CSC_IDENTITY_AUTO_DISCOVERY: 'false' }
       - uses: actions/upload-artifact@v4
-        with: { name: HashimERP-Windows, path: apps/desktop/release/*.exe }
+        with: { name: HashimERP-Windows, path: hashim-erp/apps/desktop/release/*.exe }
 
   android-apk:
     runs-on: ubuntu-latest
@@ -33,17 +32,17 @@ jobs:
         with: { distribution: temurin, java-version: 17 }
       - name: Supabase env
         run: |
-          printf 'VITE_SUPABASE_URL=%s\nVITE_SUPABASE_ANON_KEY=%s\nVITE_CURRENCY_LABEL=ر.ع.\n' "${{ secrets.VITE_SUPABASE_URL }}" "${{ secrets.VITE_SUPABASE_ANON_KEY }}" > apps/web/.env
-      - run: npm --prefix apps/web install --no-audit --no-fund
-      - run: npm --prefix apps/web run build
+          printf 'VITE_SUPABASE_URL=%s\nVITE_SUPABASE_ANON_KEY=%s\nVITE_CURRENCY_LABEL=ر.ع.\n' "${{ secrets.VITE_SUPABASE_URL }}" "${{ secrets.VITE_SUPABASE_ANON_KEY }}" > hashim-erp/apps/web/.env
+      - run: npm --prefix hashim-erp/apps/web install --no-audit --no-fund
+      - run: npm --prefix hashim-erp/apps/web run build
       - name: Capacitor Android
-        working-directory: apps/web
+        working-directory: hashim-erp/apps/web
         run: |
           [ -d android ] || npx cap add android
           node ../../scripts/patch-native.mjs
           npx cap sync android
       - name: Gradle assembleDebug
-        working-directory: apps/web/android
+        working-directory: hashim-erp/apps/web/android
         run: chmod +x gradlew && ./gradlew assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
-        with: { name: HashimERP-Android, path: apps/web/android/app/build/outputs/apk/debug/*.apk }
+        with: { name: HashimERP-Android, path: hashim-erp/apps/web/android/app/build/outputs/apk/debug/*.apk }
